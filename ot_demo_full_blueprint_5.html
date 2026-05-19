@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reinvention Studio for Industrial Infrastructure and Advanced AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ac:#A100FF;
+  --ac2:#C84BFF;
+  --ac-dim:rgba(161,0,255,0.12);
+  --ac-border:rgba(161,0,255,0.35);
+  --bg:#000000;
+  --s1:#0A0A0A;
+  --s2:#111111;
+  --s3:#1A1A1A;
+  --s4:#222222;
+  --b1:#2A2A2A;
+  --b2:#383838;
+  --b3:#484848;
+  --t1:#FFFFFF;
+  --t2:#C8C8C8;
+  --t3:#888888;
+  --t4:#555555;
+  --ok:#00C853;
+  --ok-bg:rgba(0,200,83,0.1);
+  --ok-b:rgba(0,200,83,0.3);
+  --warn:#FF8F00;
+  --warn-bg:rgba(255,143,0,0.1);
+  --warn-b:rgba(255,143,0,0.3);
+  --err:#FF3D00;
+  --err-bg:rgba(255,61,0,0.08);
+  --err-b:rgba(255,61,0,0.3);
+  --info:#2979FF;
+  --info-bg:rgba(41,121,255,0.1);
+  --info-b:rgba(41,121,255,0.3);
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+}
+html,body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* TOP BAR */
+.topbar{background:var(--bg);border-bottom:1px solid var(--b1);padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.accenture-mark{width:28px;height:28px;background:var(--ac);clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%);flex-shrink:0}
+.topbar-name{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--t1)}
+.topbar-sub{font-size:11px;color:var(--t4);margin-left:8px;padding-left:8px;border-left:1px solid var(--b2)}
+.topbar-right{font-size:11px;color:var(--t4);text-align:right;line-height:1.4}
+
+/* TABS */
+.tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--b1);padding:0 32px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:14px 20px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--t2)}
+.tab.active{color:var(--ac2);border-bottom-color:var(--ac)}
+
+/* PAGE LAYOUT */
+.page{display:none;padding:36px 32px 60px;max-width:1300px}
+.page.active{display:block}
+.overline{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);margin-bottom:6px}
+.page-title{font-size:28px;font-weight:700;color:var(--t1);line-height:1.15;margin-bottom:6px;letter-spacing:-.02em}
+.page-sub{font-size:13px;color:var(--t3);margin-bottom:28px;font-weight:400}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+
+/* CARDS */
+.card{background:var(--s2);border:1px solid var(--b1);padding:18px;border-radius:0}
+.card.vl{border-left:2px solid var(--ac)}
+.card.vg{border-left:2px solid var(--ok)}
+.card.va{border-left:2px solid var(--warn)}
+.card.vi{border-left:2px solid var(--info)}
+.cl{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);margin-bottom:6px}
+.cl.g{color:var(--ok)}.cl.a{color:var(--warn)}.cl.i{color:var(--info)}.cl.w{color:var(--t3)}
+.ct{font-size:14px;font-weight:600;color:var(--t1);margin-bottom:5px;line-height:1.3}
+.cb{font-size:12px;color:var(--t2);line-height:1.7}
+
+/* SECTION HEADING */
+.sh{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--b1)}
+
+/* TAGS */
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;letter-spacing:.04em}
+.tag.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-b)}
+.tag.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-b)}
+.tag.err{background:var(--err-bg);color:var(--err);border:1px solid var(--err-b)}
+.tag.info{background:var(--info-bg);color:var(--info);border:1px solid var(--info-b)}
+.tag.ac{background:var(--ac-dim);color:var(--ac2);border:1px solid var(--ac-border)}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:10px;font-family:var(--mono);padding:2px 7px;background:var(--s3);border:1px solid var(--b2);color:var(--t3)}
+.chip.ok{background:var(--ok-bg);border-color:var(--ok-b);color:var(--ok)}
+.chip.ac{background:var(--ac-dim);border-color:var(--ac-border);color:var(--ac2)}
+.chip.warn{background:var(--warn-bg);border-color:var(--warn-b);color:var(--warn)}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px}
+.tbl th{padding:8px 10px;background:var(--s3);color:var(--t3);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--b1)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--b1);color:var(--t1);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--s2)}
+.tbl td .sub{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* ARCH */
+.arch-row{display:flex;gap:10px;margin-bottom:4px;align-items:stretch}
+.arch-lbl{width:64px;min-width:64px;display:flex;flex-direction:column;justify-content:center;text-align:right;padding-right:6px;gap:2px}
+.arch-tier{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.arch-name{font-size:10px;color:var(--t4)}
+.arch-box{flex:1;background:var(--s2);border:1px solid var(--b1);padding:10px 14px}
+.arch-box.ac{border-color:var(--ac-border);background:var(--ac-dim)}
+.ail{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;display:block}
+.arch-box.ac .ail{color:var(--ac2)}
+.arch-divider{padding:3px 0 2px 74px;font-size:10px;font-weight:500;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:32px;margin-bottom:24px}
+.tl::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:1px;background:var(--b2)}
+.tl-item{position:relative;margin-bottom:0}
+.tl-dot{position:absolute;left:-26px;top:18px;width:10px;height:10px;border-radius:50%;border:2px solid var(--b2);background:var(--bg)}
+.tl-dot.go{background:var(--ac);border-color:var(--ac)}
+.tl-dot.ok{background:var(--ok);border-color:var(--ok)}
+.tl-week{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t4);padding-top:16px;margin-bottom:5px}
+.tl-block{background:var(--s2);border:1px solid var(--b1);padding:12px 14px;margin-bottom:4px}
+.tl-block.ac{border-left:2px solid var(--ac)}
+.tl-block.ok{border-left:2px solid var(--ok)}
+.tl-block.warn{border-left:2px solid var(--warn)}
+.tl-title{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:2px}
+.tl-body{font-size:12px;color:var(--t2);line-height:1.65}
+
+/* RESOURCE TABLE */
+.res{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px}
+.res th{padding:7px 10px;background:var(--s3);color:var(--t4);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--b1);text-align:left}
+.res td{padding:8px 10px;border-bottom:1px solid var(--b1);vertical-align:middle;color:var(--t1)}
+.res tr:last-child td{border-bottom:none}
+.bar-wrap{height:6px;background:var(--s4);width:100%;min-width:60px}
+.bar-fill{height:100%;background:var(--ac)}
+.bar-fill.lo{background:var(--b2)}
+
+/* BOM */
+.bom-head{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);padding:10px 0 7px;border-bottom:1px solid var(--b1);margin-bottom:10px;margin-top:24px}
+.bom-grid{display:grid;grid-template-columns:2.2fr 0.7fr 0.9fr 1fr 1.8fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--s4);align-items:start}
+.bom-grid.hd{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t4);border-bottom:1px solid var(--b1);padding-bottom:7px}
+.bom-name{font-size:12px;font-weight:500;color:var(--t1)}
+.bom-spec{font-size:11px;color:var(--t3);margin-top:2px}
+.bom-qty{font-family:var(--mono);font-size:12px;color:var(--t1)}
+.bom-price{font-family:var(--mono);font-size:11px;color:var(--t2)}
+.bom-note{font-size:11px;color:var(--t3)}
+.bom-total{background:var(--s2);border:1px solid var(--b1);padding:10px 14px;font-size:12px;color:var(--t2);text-align:right;margin-top:10px}
+.bom-total strong{font-family:var(--mono);color:var(--ac2);font-size:15px}
+
+/* MISC */
+.divider{border:none;border-top:1px solid var(--b1);margin:22px 0}
+.stat-row{display:grid;gap:12px;margin-bottom:20px}
+.stat-val{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--t1)}
+.stat-lbl{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-top:2px}
+.callout{background:var(--s2);border:1px solid var(--b1);border-left:3px solid var(--ac);padding:14px 18px;margin-bottom:18px}
+.callout.warn{border-left-color:var(--warn)}
+.callout.ok{border-left-color:var(--ok)}
+.note{background:var(--s3);border:1px solid var(--b1);padding:10px 14px;font-size:12px;color:var(--t2);margin-bottom:14px;line-height:1.65}
+.note strong{color:var(--t1)}
+.fn{font-size:11px;color:var(--t4);margin-top:28px;padding-top:12px;border-top:1px solid var(--b1)}
+
+/* VISION PAGE SPECIFIC */
+.hero{background:var(--s1);border:1px solid var(--b1);padding:44px 48px 40px;margin-bottom:24px}
+.hero-studio{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--t4);margin-bottom:16px}
+.hero-studio em{color:var(--ac);font-style:normal}
+.hero-h{font-size:36px;font-weight:700;letter-spacing:-.025em;line-height:1.1;color:var(--t1);margin-bottom:16px;max-width:700px}
+.hero-h em{font-style:normal;color:var(--ac2)}
+.hero-p{font-size:14px;color:var(--t2);line-height:1.8;max-width:620px;margin-bottom:24px}
+.vtags{display:flex;gap:8px;flex-wrap:wrap}
+.vtag{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border:1px solid}
+.vtag.now{border-color:var(--ac-border);color:var(--ac2);background:var(--ac-dim)}
+.vtag.next{border-color:var(--b2);color:var(--t4);background:transparent}
+
+.pursuit{background:var(--s3);border:1px solid var(--b1);padding:16px 20px;margin-bottom:24px}
+.pursuit-label{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--warn);margin-bottom:8px}
+.pursuit-body{font-size:13px;color:var(--t1);line-height:1.7}
+.pursuit-body strong{color:var(--ac2)}
+
+.pillar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.pillar{background:var(--s2);border:1px solid var(--b1);padding:22px}
+.pillar-n{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--b2);line-height:1;margin-bottom:10px}
+.pillar-n em{color:var(--ac);font-style:normal}
+.pillar-t{font-size:14px;font-weight:600;color:var(--t1);margin-bottom:7px;line-height:1.3}
+.pillar-b{font-size:12px;color:var(--t2);line-height:1.7}
+
+.evo{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--b1);margin-bottom:24px}
+.evo-cell{padding:20px 22px;position:relative}
+.evo-cell:not(:last-child){border-right:1px solid var(--b1)}
+.evo-cell.now{background:var(--ac-dim);border-color:var(--ac-border)}
+.evo-phase{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.evo-cell.now .evo-phase{color:var(--ac2)}
+.evo-cell:not(.now) .evo-phase{color:var(--t4)}
+.evo-title{font-size:15px;font-weight:600;color:var(--t1);margin-bottom:6px}
+.evo-body{font-size:12px;color:var(--t2);line-height:1.65}
+.evo-badge{position:absolute;top:14px;right:14px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--ac);color:#fff;padding:2px 7px}
+
+.principles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.principle{background:var(--s2);border:1px solid var(--b1);border-top:2px solid var(--ac);padding:16px 18px}
+.prin-t{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:5px}
+.prin-b{font-size:12px;color:var(--t2);line-height:1.65}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="accenture-mark"></div>
+    <div>
+      <div class="topbar-name">Accenture Industry X</div>
+    </div>
+    <div class="topbar-sub">Reinvention Studio for Industrial Infrastructure and Advanced AI &nbsp; · &nbsp; Houston</div>
+  </div>
+  <div class="topbar-right">May 2026<br><span style="color:var(--ac2)">CPG · Manufacturing · O&G</span></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="go('vision')">Vision and mission</div>
+  <div class="tab" onclick="go('inventory')">Inventory and BOM</div>
+  <div class="tab" onclick="go('arch')">Architecture map</div>
+  <div class="tab" onclick="go('timeline')">Build timeline</div>
+  <div class="tab" onclick="go('resourcing')">Resourcing</div>
+  <div class="tab" onclick="go('demo')">Demo script</div>
+</div>
+
+<!-- ============================================================ VISION -->
+<div class="page active" id="page-vision">
+
+  <div class="hero">
+    <div class="hero-studio"><span style="color:var(--t4)">Accenture Industry X &nbsp; Houston &nbsp; </span><em>Reinvention Studio for Industrial Infrastructure and Advanced AI</em></div>
+    <div class="hero-h">A living proof engine for the <em>next wave</em> of industrial transformation</div>
+    <div class="hero-p">The Houston studio is a permanent, evolving testbed where industrial edge systems, software-defined control, and AI decisioning converge into demonstrable, measurable outcomes. Every capability proven here maps directly to client deployments, fleet-scale rollouts, and multi-vertical pursuits. We build once and pursue many.</div>
+    <div class="vtags">
+      <span class="vtag now">CPG · Active now</span>
+      <span class="vtag next">Discrete manufacturing · Next</span>
+      <span class="vtag next">Oil and gas · Following</span>
+      <span class="vtag next">Chemicals · Utilities · Logistics · Evolving</span>
+    </div>
+  </div>
+
+  <div class="pursuit">
+    <div class="pursuit-label">Active pursuit · CPG · PepsiCo</div>
+    <div class="pursuit-body">The first chapter of the studio is built around a <strong>CPG manufacturing pursuit</strong>. The PepsiCo Houston demo targets four P0 use cases across a simulated bottling and packaging line: micro-stoppage root cause attribution, vision quality inspection, predictive maintenance for packaging assets, and an operator AI copilot. The platform is designed from day one to be <strong>vertically repositionable</strong>: the same decisioning fabric, semantic layer, and governance pattern will serve discrete manufacturing and oil and gas through configuration changes, not rebuilds.</div>
+  </div>
+
+  <div class="sh">Three pillars of the studio</div>
+  <div class="pillar-grid">
+    <div class="pillar">
+      <div class="pillar-n"><em>01</em></div>
+      <div class="pillar-t">Preserve and augment human expertise</div>
+      <div class="pillar-b">Decades of hard-won process knowledge live in the heads of operators and engineers. The studio builds systems that make that knowledge machine-readable, capturing shift patterns, failure signatures, and SOP decisions, so that AI amplifies the expert rather than replacing them. Every recommendation is grounded in plant-specific data, cited to a source, and reviewed by a human before it acts.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-n"><em>02</em></div>
+      <div class="pillar-t">Real-time decisioning, not incident reporting</div>
+      <div class="pillar-b">The defining architectural choice is the L3.5 decisioning fabric: a new tier between site operations and the enterprise that brings AI agents, a unified namespace, semantic context, and governed write-back into one place. The goal is not better dashboards. The goal is earlier, better decisions before OEE is lost, before the bearing fails, before the defect ships.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-n"><em>03</em></div>
+      <div class="pillar-t">Build once, deploy to the fleet</div>
+      <div class="pillar-b">Every capability demonstrated in Houston is architected for fleet-scale from day one. GitOps-managed golden images, ISA-95-compliant semantic ontologies, and site-in-a-box deployment patterns mean that what works for one PepsiCo bottling line can be on 250 sites in a wave rollout. The same decisioning fabric that attributes a micro-stop on a CPG line can attribute a valve anomaly on an offshore platform.</div>
+    </div>
+  </div>
+
+  <div class="sh">Studio evolution: from CPG proof to multi-vertical platform</div>
+  <div class="evo">
+    <div class="evo-cell now">
+      <div class="evo-badge">Active now</div>
+      <div class="evo-phase">Phase 1 · 2025 to 2026</div>
+      <div class="evo-title">CPG manufacturing</div>
+      <div class="evo-body">PepsiCo pursuit. Bottling, packaging, and filling lines. Micro-stoppage, vision quality, predictive maintenance, operator copilot. Four P0 use cases, three build levels, 250-site fleet story.</div>
+    </div>
+    <div class="evo-cell">
+      <div class="evo-phase">Phase 2 · 2026 to 2027</div>
+      <div class="evo-title">Discrete manufacturing</div>
+      <div class="evo-body">Reconfigure for automotive, electronics, and aerospace assembly. Add discrete event simulation, cycle time optimization, and quality genealogy. Same decisioning fabric, new ontology layer and failure mode taxonomy.</div>
+    </div>
+    <div class="evo-cell">
+      <div class="evo-phase">Phase 3 · 2027 onward</div>
+      <div class="evo-title">Oil and gas and process industries</div>
+      <div class="evo-body">Extend to upstream O&amp;G, refining, and chemicals. Add FLIR OGI methane detection, pipeline integrity, and HSE compliance automation. Safety-critical governance with stricter State B promotion criteria.</div>
+    </div>
+  </div>
+
+  <div class="sh">Design principles: what every use case must satisfy</div>
+  <div class="principles">
+    <div class="principle">
+      <div class="prin-t">EBITDA lever first</div>
+      <div class="prin-b">Every capability must move a measurable plant-level outcome within six months of deployment: OEE, scrap rate, downtime, labor productivity. If we cannot show the delta in the demo, we do not build it.</div>
+    </div>
+    <div class="principle">
+      <div class="prin-t">Simulatable in the lab</div>
+      <div class="prin-b">Every use case must run on synthetic or simulated data in Houston before it touches a real production line. The lab is the risk firewall. If we cannot demonstrate it here first, it does not go to a client site.</div>
+    </div>
+    <div class="principle">
+      <div class="prin-t">Human always in the loop</div>
+      <div class="prin-b">The default governance state is advisory. Agents recommend; humans decide. Closed-loop automation is earned through evidence: N measured decisions at threshold before any pattern is promoted to autonomous operation.</div>
+    </div>
+    <div class="principle">
+      <div class="prin-t">Reusable across verticals</div>
+      <div class="prin-b">The UNS, semantic graph, agent runtime, policy engine, and MLOps layer are identical across CPG, manufacturing, and O&amp;G. Only the ontology, failure mode taxonomy, and SOP corpus change.</div>
+    </div>
+    <div class="principle">
+      <div class="prin-t">Depth over breadth</div>
+      <div class="prin-b">Four use cases demonstrated with full decision loops, real data, and measured outcomes are worth more than twelve use cases shown on slides. The studio exists to prove things, not list them.</div>
+    </div>
+    <div class="principle">
+      <div class="prin-t">IEC 62443 ready from day one</div>
+      <div class="prin-b">Every write path from the decisioning layer to a PLC or HMI is a named conduit with authentication, integrity checking, and machine-readable audit logging. We design for the regulator question before the client asks it.</div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card vl">
+      <div class="cl">The name</div>
+      <div class="cb"><strong style="color:var(--t1)">Reinvention Studio for Industrial Infrastructure and Advanced AI, Houston.</strong> Reinvention Studio anchors the Accenture brand narrative. Industrial Infrastructure is horizontal: it covers CPG lines, discrete assembly, pipelines, and grid assets. Advanced AI signals this is not classical automation.</div>
+    </div>
+    <div class="card vg">
+      <div class="cl g">What this lab is</div>
+      <div class="cb">A permanent proof engine for the Accenture industrial AI thesis. A client-ready environment that evolves with every pursuit. A billable acceleration asset that takes weeks off every engagement that follows.</div>
+    </div>
+    <div class="card">
+      <div class="cl w">What this lab is not</div>
+      <div class="cb">A rotating vendor product showcase. A slide deck brought to life. A one-pursuit build that gets mothballed. A technology showcase without a commercial thesis.</div>
+    </div>
+  </div>
+
+  <div class="fn">Accenture Industry X &nbsp; Reinvention Studio for Industrial Infrastructure and Advanced AI, Houston &nbsp; May 2026</div>
+</div>
+
+<!-- ============================================================ INVENTORY + BOM -->
+<div class="page" id="page-inventory">
+  <div class="overline">Inventory and bill of materials</div>
+  <div class="page-title">What we have, what to order, what it costs</div>
+  <div class="page-sub">Sourced from the PepsiCo conceptual architecture diagram. Lab is Cisco-networked. OT cabinet present with pump, valves, and actuators.</div>
+
+  <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><div class="stat-val" style="color:var(--ok)">Confirmed</div><div class="stat-lbl">XR 8000s · Anylog · Cisco network · OT cabinet</div></div>
+    <div class="card"><div class="stat-val" style="color:var(--ac2)">Incoming</div><div class="stat-lbl">2x Cisco Unified Edge</div></div>
+    <div class="card"><div class="stat-val" style="color:var(--warn)">To order</div><div class="stat-lbl">AI IPCs · cameras · sensors · conveyor · laptop</div></div>
+    <div class="card"><div class="stat-val" style="font-size:18px">~$16-20k</div><div class="stat-lbl">Indicative hardware to procure</div></div>
+  </div>
+
+  <!-- SECTION: CONFIRMED HAVE -->
+  <div class="sh">Confirmed in lab or incoming</div>
+  <table class="tbl">
+    <thead><tr><th>Item</th><th>Role in demo</th><th>Qty</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Dell PowerEdge XR 8000 with L4 GPU</strong><div class="sub">From GDC</div></td>
+        <td>Edge AI inference, Anylog UNS node, Vaidio inference host, vPLC runtime at L2</td>
+        <td style="font-family:var(--mono)">3x</td>
+        <td><span class="tag ok">Have</span></td>
+        <td><span class="sub">Per conceptual arch: ruggedized industrial edge servers and advanced compute control node at L2</span></td>
+      </tr>
+      <tr>
+        <td><strong>Cisco Unified Edge</strong><div class="sub">Incoming</div></td>
+        <td>Alternative or supplemental to XR 8000 at L2 supervisory / edge AI runtime</td>
+        <td style="font-family:var(--mono)">2x</td>
+        <td><span class="tag ok">Incoming</span></td>
+        <td><span class="sub">Can host containerized Aible agent and Anylog broker alongside Cisco networking stack</span></td>
+      </tr>
+      <tr>
+        <td><strong>Anylog devices</strong></td>
+        <td>UNS nodes and edge data broker, Sparkplug-B integration</td>
+        <td style="font-family:var(--mono)">TBC</td>
+        <td><span class="tag ok">Have</span></td>
+        <td><span class="sub">Integrate as Sparkplug-B broker layer on top of existing Cisco network</span></td>
+      </tr>
+      <tr>
+        <td><strong>Cisco IE3500 OT Switch with TSN</strong></td>
+        <td>L1 to L2 boundary, deterministic TSN traffic for real-time PLC data to edge AI</td>
+        <td style="font-family:var(--mono)">1x</td>
+        <td><span class="tag ok">Lab network</span></td>
+        <td><span class="sub">TSN enables sub-ms deterministic delivery of PLC tag streams to XR 8000</span></td>
+      </tr>
+      <tr>
+        <td><strong>Cisco Catalyst 9k L2-L3 Switch</strong></td>
+        <td>L2 to L3 boundary (OT-IT DMZ), north-south traffic from site ops to cloud</td>
+        <td style="font-family:var(--mono)">1x</td>
+        <td><span class="tag ok">Lab network</span></td>
+        <td><span class="sub">Shown as available in conceptual arch</span></td>
+      </tr>
+      <tr>
+        <td><strong>OT cabinet: pump, valves, actuators</strong></td>
+        <td>Physical L0 layer. PLC-controlled process for micro-stoppage, PdM, and cycle demos</td>
+        <td style="font-family:var(--mono)">1x</td>
+        <td><span class="tag ok">Have</span></td>
+        <td><span class="sub">Confirm OPC-UA or Modbus TCP connectivity. Ethernet-to-Modbus adapters likely needed.</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- BOM: COMPUTE -->
+  <div class="bom-head">Compute: AI industrial PCs and operator hardware</div>
+  <div class="bom-grid hd"><div>Item</div><div>Qty</div><div>Unit price</div><div>Status</div><div>Notes</div></div>
+
+  <div class="bom-grid">
+    <div><div class="bom-name">Onlogic Karbon 803</div><div class="bom-spec">Fanless, -40C to 70C, Core i7, optional NVIDIA GPU, 4x GbE, M.12 expansion. Primary L1 edge node.</div></div>
+    <div class="bom-qty">2x</div>
+    <div class="bom-price">~$2,400</div>
+    <div><span class="tag warn">Order · L1 blocker</span></div>
+    <div class="bom-note">Primary choice. Confirmed available per conceptual arch. Fanless suits cabinet mounting. Add optional MXM GPU for local Vaidio inference offload.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Advantech AIR 310-1 <span style="color:var(--t4)">(alternative)</span></div><div class="bom-spec">Intel Core, 4x USB3, 2x GbE, -20C to 60C, DIN-rail or wall mount.</div></div>
+    <div class="bom-qty">2x</div>
+    <div class="bom-price">~$1,900</div>
+    <div><span class="tag ac">Alt if Onlogic delayed</span></div>
+    <div class="bom-note">Confirmed available per arch slide. Lower cost, slightly less thermal range. Suitable if Onlogic stock is delayed.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Dell Pro 14 Ruggedized AI PC</div><div class="bom-spec">Dell Latitude Rugged 14 or Pro 14, Intel Core Ultra, MIL-STD-810H, 4G LTE optional.</div></div>
+    <div class="bom-qty">1x</div>
+    <div class="bom-price">~$3,200</div>
+    <div><span class="tag warn">Order · demo blocker</span></div>
+    <div class="bom-note">Named explicitly in conceptual arch as operator AI laptop. Used for copilot demo, walkthrough device, mobile HMI. Alt: Panasonic Toughbook 55 (~$3,500).</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Siemens Simatic S7-1500 SW Controller (vPLC)</div><div class="bom-spec">Software PLC license for Windows or Linux runtime. Runs on XR 8000 or Siemens IPC.</div></div>
+    <div class="bom-qty">1x SW</div>
+    <div class="bom-price">~$4,500</div>
+    <div><span class="tag ac">License · L2</span></div>
+    <div class="bom-note">Powers the edge AI replaces dedicated hardware PLC story. Not critical for L1 demo but high value for L2 onward.</div>
+  </div>
+  <div class="bom-total">Compute subtotal: <strong>~$10,800 to $13,200</strong></div>
+
+  <!-- BOM: I/O -->
+  <div class="bom-head">I/O modules and OT connectivity</div>
+  <div class="bom-grid hd"><div>Item</div><div>Qty</div><div>Unit price</div><div>Status</div><div>Notes</div></div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Advantech ADAM-6717 Ethernet I/O</div><div class="bom-spec">8x DI / 8x DO, Modbus TCP, 12-48V DC, DIN rail mount.</div></div>
+    <div class="bom-qty">2x</div>
+    <div class="bom-price">~$480</div>
+    <div><span class="tag warn">Order · L1 blocker</span></div>
+    <div class="bom-note">Bridges OT cabinet signals (pump status, valve position, actuator feedback) to TCP/IP for Anylog ingestion. Alt: Moxa ioLogik E1242 (~$550).</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Kepware KEPServerEX OPC-UA adapter</div><div class="bom-spec">License for OT cabinet PLC driver. Only needed if PLC is not natively OPC-UA.</div></div>
+    <div class="bom-qty">1x SW</div>
+    <div class="bom-price">~$1,200</div>
+    <div><span class="tag ac">Confirm PLC brand first</span></div>
+    <div class="bom-note">Kepware has drivers for all major brands. Confirm PLC make in cabinet before ordering. May not be required.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Cisco Cyber Vision activation</div><div class="bom-spec">Software activation on IE3500. OT asset discovery, passive monitoring, anomaly detection.</div></div>
+    <div class="bom-qty">1x SW</div>
+    <div class="bom-price">~$2,000/yr</div>
+    <div><span class="tag warn">Activate · no new HW</span></div>
+    <div class="bom-note">Already supported on IE3500 in lab. Pure software activation. Required for cybersecurity and IEC 62443 narrative.</div>
+  </div>
+  <div class="bom-total">I/O and connectivity subtotal: <strong>~$1,700 to $3,700</strong></div>
+
+  <!-- BOM: SENSING -->
+  <div class="bom-head">Sensing and vision hardware</div>
+  <div class="bom-grid hd"><div>Item</div><div>Qty</div><div>Unit price</div><div>Status</div><div>Notes</div></div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Basler ace2 a2A2590 GigE industrial camera</div><div class="bom-spec">25 MP, GigE Vision, C-mount, IP67 optional. Primary camera for Vaidio quality inspection.</div></div>
+    <div class="bom-qty">2x</div>
+    <div class="bom-price">~$620</div>
+    <div><span class="tag warn">Order · vision use case</span></div>
+    <div class="bom-note">GigE connects directly to Cisco IE3500. Alt: IDS uEye+ XC (~$450 USB3) if GigE cabling is inconvenient.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">FLIR C5 compact thermal camera</div><div class="bom-spec">160x120 thermal, Wi-Fi, MSX enhancement, battery plus USB-C.</div></div>
+    <div class="bom-qty">1x</div>
+    <div class="bom-price">~$750</div>
+    <div><span class="tag ac">Order or borrow</span></div>
+    <div class="bom-note">Thermal feed for heat anomaly on pump/actuator. Matches Video Heat FLIR and OGI cameras node in conceptual arch. Can borrow from another lab if constrained: demo runs with simulated thermal overlay at L1.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Advantech WISE-2410 IIoT vibration sensor</div><div class="bom-spec">3-axis accelerometer, temp sensor, LoRaWAN or Wi-Fi, IP67, magnetic mount.</div></div>
+    <div class="bom-qty">2x</div>
+    <div class="bom-price">~$290</div>
+    <div><span class="tag warn">Order · PdM use case</span></div>
+    <div class="bom-note">Mounts magnetically on pump motor bearing housing in OT cabinet. Alt: SKF Enlight Collect IMx-1 (~$420) if SKF ecosystem preferred.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Conveyor / product inspection rig</div><div class="bom-spec">Small belt conveyor, ~30cm wide, variable speed. Label and defect inspection demo anchor.</div></div>
+    <div class="bom-qty">1x</div>
+    <div class="bom-price">~$600</div>
+    <div><span class="tag ac">Order or build</span></div>
+    <div class="bom-note">Used for vision quality inspection walkthrough: label misalignment defects seeded on physical products passing under the Basler camera. Strong visual anchor. Alt: lazy susan turntable plus Arduino motor (~$80 DIY) sufficient for L1.</div>
+  </div>
+  <div class="bom-total">Sensing and vision subtotal: <strong>~$3,500 to $4,300</strong></div>
+
+  <!-- BOM: SOFTWARE -->
+  <div class="bom-head">Software licenses: negotiate with partners</div>
+  <div class="bom-grid hd"><div>Item</div><div>Qty</div><div>Unit price</div><div>Status</div><div>Notes</div></div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Aible platform: edge agent licenses</div><div class="bom-spec">Edge SLM runtime plus RCA chain agents for micro-stop, PdM, and copilot use cases.</div></div>
+    <div class="bom-qty">4x agents</div>
+    <div class="bom-price">Partner pricing</div>
+    <div><span class="tag ac">Negotiate with Aible</span></div>
+    <div class="bom-note">One agent per P0 use case. Runs on XR 8000 or Cisco Unified Edge. Coordinate with Aible team for lab / demo pricing.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Vaidio vision AI platform</div><div class="bom-spec">Vision inference and camera management. GPU-accelerated on XR 8000 L4.</div></div>
+    <div class="bom-qty">1x instance</div>
+    <div class="bom-price">Partner pricing</div>
+    <div><span class="tag ac">Negotiate with Vaidio</span></div>
+    <div class="bom-note">Core to quality inspection demo. Request lab license for Houston testbed.</div>
+  </div>
+  <div class="bom-grid">
+    <div><div class="bom-name">Siemens Opcenter MES and EAM</div><div class="bom-spec">MES trial/lab license for OEE attribution. EAM for work order dispatch demo.</div></div>
+    <div class="bom-qty">1x lab</div>
+    <div class="bom-price">Partner / Siemens lab</div>
+    <div><span class="tag ac">Request Siemens lab access</span></div>
+    <div class="bom-note">Siemens actively supports Houston-type testbed demos. Cloud-hosted Opcenter-as-a-service option available, avoids on-prem install complexity at L1/L2.</div>
+  </div>
+  <div class="bom-total">Total hardware to procure: <strong>~$16,000 to $21,200</strong> &nbsp; Software: <strong>negotiated via partner program</strong></div>
+
+  <div class="fn">Accenture Industry X &nbsp; Houston &nbsp; May 2026 &nbsp; Prices are indicative list. Confirm with procurement before ordering.</div>
+</div>
+
+<!-- ============================================================ ARCHITECTURE -->
+<div class="page" id="page-arch">
+  <div class="overline">Architecture map</div>
+  <div class="page-title">Conceptual arch to logical view: item by item</div>
+  <div class="page-sub">The PepsiCo conceptual architecture diagram is the source of truth for physical topology. Each item is mapped to its logical tier, build level, and current status.</div>
+
+  <div class="note"><strong>Key:</strong> &nbsp;<span class="tag ok">Have</span> confirmed in lab or incoming &nbsp; <span class="tag warn">Order</span> to procure &nbsp; <span class="chip ac">new</span> software or config added by this project &nbsp; <span class="chip warn">stub</span> simulated at L1, real at L2</div>
+
+  <div class="arch-row">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--t4)">L4/5</span><span class="arch-name">Enterprise</span></div>
+    <div class="arch-box">
+      <span class="ail">Enterprise DC or cloud: centralized management and cloud services</span>
+      <div class="chips">
+        <span class="chip ac">Azure Data Lake</span>
+        <span class="chip ac">Azure AI Foundry (LLM host)</span>
+        <span class="chip ac">MLOps: Azure ML model registry</span>
+        <span class="chip ac">SAP / ERP (stub at L1, real at L3)</span>
+        <span class="chip ac">BI reporting tier</span>
+      </div>
+    </div>
+  </div>
+  <div class="arch-row" style="margin-top:4px">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--ac2)">L3.5</span><span class="arch-name">Decisioning</span></div>
+    <div class="arch-box ac">
+      <span class="ail">Decisioning fabric: new tier, not in original baseline architecture</span>
+      <div class="chips">
+        <span class="chip ac">Anylog UNS (on XR 8000 or Cisco Unified Edge)</span>
+        <span class="chip ac">Aible edge agents x4 use cases</span>
+        <span class="chip ac">OPA policy engine (State A/B governance)</span>
+        <span class="chip ac">ISA-95 semantic graph (graph DB)</span>
+        <span class="chip ac">Provenance store</span>
+        <span class="chip ac">Vector store and RAG (SOPs, manuals)</span>
+      </div>
+    </div>
+  </div>
+  <div class="arch-row" style="margin-top:4px">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--t4)">L3</span><span class="arch-name">Site ops</span></div>
+    <div class="arch-box">
+      <span class="ail">Site operations and control servers: management console</span>
+      <div class="chips">
+        <span class="chip warn">MES: Opcenter (stub at L1, real at L2)</span>
+        <span class="chip warn">EAM / CMMS: Opcenter EAM (stub at L1)</span>
+        <span class="chip warn">Historian: TimescaleDB (non-persistent L1, persistent L2)</span>
+        <span class="chip ac">S88 batch context</span>
+      </div>
+    </div>
+  </div>
+  <div class="arch-divider">OT-IT Firewall DMZ Zone</div>
+  <div class="arch-row">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--t4)">L2</span><span class="arch-name">Supervisory</span></div>
+    <div class="arch-box">
+      <span class="ail">3x Dell XR 8000 ruggedized edge servers + 2x Cisco Unified Edge + Dell Pro 14 operator laptop</span>
+      <div class="chips">
+        <span class="chip ok">3x XR 8000 L4 GPU (from GDC)</span>
+        <span class="chip ok">2x Cisco Unified Edge (incoming)</span>
+        <span class="chip warn">Dell Pro 14 ruggedized: order</span>
+        <span class="chip ac">Vaidio inference (on XR 8000)</span>
+        <span class="chip warn">SCADA/HMI (sim at L1, real at L2)</span>
+        <span class="chip ac">RT digital twin (Anylog-based)</span>
+      </div>
+    </div>
+  </div>
+  <div class="arch-divider">Cisco IE3500 TSN Switch + Catalyst 9k: lab network (have)</div>
+  <div class="arch-row" style="margin-top:2px">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--t4)">L1</span><span class="arch-name">Control</span></div>
+    <div class="arch-box">
+      <span class="ail">Distributed IPC edge nodes + edge control nodes with I/O modules</span>
+      <div class="chips">
+        <span class="chip ok">Anylog devices</span>
+        <span class="chip warn">2-3x AI IPC (Onlogic / Advantech): order</span>
+        <span class="chip warn">I/O modules Ethernet to Modbus: order</span>
+        <span class="chip ac">Siemens Simatic vPLC SW (license)</span>
+        <span class="chip ok">OT cabinet PLCs (confirm connectivity)</span>
+      </div>
+    </div>
+  </div>
+  <div class="arch-row" style="margin-top:4px">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--t4)">L0</span><span class="arch-name">Physical</span></div>
+    <div class="arch-box">
+      <span class="ail">Live or simulated process plant: sensors, time-series, video FLIR, simulated video, images</span>
+      <div class="chips">
+        <span class="chip ok">OT cabinet (pump, valves, actuators)</span>
+        <span class="chip warn">Vibration + temp sensors (pump bearing): order</span>
+        <span class="chip warn">2x industrial GigE cameras: order</span>
+        <span class="chip warn">FLIR C5 thermal: order or borrow</span>
+        <span class="chip warn">Conveyor / product flow rig: order or build</span>
+        <span class="chip warn">Synthetic sensor data (Python sim): software fallback at L1</span>
+      </div>
+    </div>
+  </div>
+  <div class="arch-row" style="margin-top:4px">
+    <div class="arch-lbl"><span class="arch-tier" style="color:var(--ac2)">Cross</span><span class="arch-name">Cutting</span></div>
+    <div class="arch-box ac">
+      <div class="chips">
+        <span class="chip ok">Cisco IE3500: Cyber Vision activation (SW only)</span>
+        <span class="chip ac">Entra/AD to OT identity bridge (SW)</span>
+        <span class="chip ac">IEC 62443 conduit config (SW and policy)</span>
+        <span class="chip ac">K8s and ArgoCD (L3 only, SW)</span>
+        <span class="chip ac">MLOps pipeline (L3, SW)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="fn">Accenture Industry X &nbsp; Houston &nbsp; May 2026</div>
+</div>
+
+<!-- ============================================================ TIMELINE -->
+<div class="page" id="page-timeline">
+  <div class="overline">Build timeline</div>
+  <div class="page-title">24-week development roadmap</div>
+  <div class="page-sub">Level 1 demo-ready by week 4. Level 2 pilot-deployable by week 14. Level 3 fleet-ready by week 24. Client demo target: mid-July 2026.</div>
+
+  <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card va"><div class="stat-val" style="color:var(--warn)">Wk 1-4</div><div class="stat-lbl">Level 1 · Prototype MVP</div></div>
+    <div class="card vl"><div class="stat-val" style="color:var(--ac2)">Wk 5-14</div><div class="stat-lbl">Level 2 · Integrated pilot</div></div>
+    <div class="card vg"><div class="stat-val" style="color:var(--ok)">Wk 15-24</div><div class="stat-lbl">Level 3 · Production fleet</div></div>
+    <div class="card"><div class="stat-val">Mid-July</div><div class="stat-lbl">Client demo target</div></div>
+  </div>
+
+  <div class="sh">Level 1: Prototype MVP, Weeks 1 to 4</div>
+  <div class="callout warn" style="margin-bottom:14px;font-size:12px;color:var(--t2)"><strong style="color:var(--warn)">Order now:</strong> AI IPCs, vibration sensors, and cameras have 3-4 week lead times. Place orders in week 1 so hardware arrives for week 5.</div>
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tl-dot go"></div>
+      <div class="tl-week">Week 1: lab setup and hardware baseline</div>
+      <div class="tl-block warn">
+        <div class="tl-title">Rack, network, and order placement</div>
+        <div class="tl-body">Rack 3x XR 8000. Connect to Cisco IE3500 TSN and Catalyst 9k. Verify Anylog device connectivity. Confirm OT cabinet PLC brand and connectivity (Modbus TCP or OPC-UA). Place orders for AI IPCs, vibration sensors, cameras, and Dell Pro 14.</div>
+      </div>
+      <div class="tl-block warn">
+        <div class="tl-title">Software stack baseline</div>
+        <div class="tl-body">Deploy Anylog UNS in Docker on XR 8000. Stand up TimescaleDB locally. Configure Sparkplug-B namespace for simulated CPG line: capper, filler, sealer. Start Python PLC tag simulator with micro-stop event seeding.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot go"></div>
+      <div class="tl-week">Week 2: decisioning fabric core</div>
+      <div class="tl-block warn">
+        <div class="tl-title">Aible agent and flat semantic layer</div>
+        <div class="tl-body">Deploy Aible edge SLM on XR 8000. Build flat JSON asset context mapping line to asset to failure mode. Wire UNS event stream to Aible RCA chain. Validate micro-stop detection to attribution pipeline end to end.</div>
+      </div>
+      <div class="tl-block warn">
+        <div class="tl-title">LLM voice query layer</div>
+        <div class="tl-body">Connect Azure AI Foundry (cloud LLM) via MCP stub. Build voice-to-query handler. Test "Why did line 2 stop?" query path with live UNS context injection. Output: attribution text and OEE delta on operator console.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 3: Vaidio stub and operator console</div>
+      <div class="tl-block warn">
+        <div class="tl-title">Vaidio with USB camera and operator console UI</div>
+        <div class="tl-body">Deploy Vaidio on XR 8000 GPU. Connect USB camera as L0 input. Build simple defect seeding with printed label samples under camera. Build web-based operator console in React showing: live OEE gauge, stop event log with attributed causes, before/after delta, and recommended action card.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Week 4: L1 demo rehearsal and polish</div>
+      <div class="tl-block warn">
+        <div class="tl-title">Full rehearsal and hardening</div>
+        <div class="tl-body">Full demo run-through: baseline, micro-stop seed, voice query, attribution, advisory. Fix failure modes in PLC simulator. Add seeded story arc: 3 micro-stops in 20 minutes, OEE climbs after advisory accepted. Demo ready to show externally.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh">Level 2: Integrated Pilot, Weeks 5 to 14</div>
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 5-6: real OT connectivity and semantic graph</div>
+      <div class="tl-block ac">
+        <div class="tl-title">Real OPC-UA from OT cabinet and ISA-95 semantic graph</div>
+        <div class="tl-body">AI IPCs arrive and are racked. I/O modules bridge OT cabinet signals. Configure OPC-UA server or Kepware driver. First real PLC tags flowing into Anylog UNS, replacing Python sim for pump and valve signals. Migrate from flat JSON to graph DB. Model CPG line as ISA-95 hierarchy. Link failure mode taxonomy.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 7-8: OPA governance and State A/B framework</div>
+      <div class="tl-block ac">
+        <div class="tl-title">Policy engine and provenance store</div>
+        <div class="tl-body">Deploy OPA on XR 8000. Define policy-as-code for micro-stop advisory: allowed setpoint ranges, blackout windows, operator override rules. Wire State A path: agent recommendation, operator console, human accept or decline, audit log. Build provenance store. Define named conduit for PLC write-back path.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 9-10: vision, PdM, and MES integration</div>
+      <div class="tl-block ac">
+        <div class="tl-title">Basler cameras, conveyor rig, vibration sensors, and Opcenter</div>
+        <div class="tl-body">Mount Basler cameras above conveyor. Calibrate Vaidio for label defect detection. Build defect seeding protocol. Connect governed reject path via OPA to simulated PLC diverter signal. Mount WISE-2410 sensors on pump bearing. Configure high-rate DAQ. Wire Aible PdM agent to failure mode taxonomy to Opcenter EAM work order creation.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 11-12: operator copilot and RAG layer</div>
+      <div class="tl-block ac">
+        <div class="tl-title">Vector store, SOPs, and three-event copilot scenario</div>
+        <div class="tl-body">Build vector store (Azure AI Search or Qdrant). Ingest equipment manuals, maintenance SOPs, synthetic incident history (90 days). Wire RAG chain to LLM layer. Build three-event copilot scenario: quality drift, energy spike, changeover delay. Each recommendation cites source document and tag evidence.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 13-14: MLOps V1 and full L2 rehearsal</div>
+      <div class="tl-block ac">
+        <div class="tl-title">Model registry, drift demo, and five-act rehearsal</div>
+        <div class="tl-body">Register Vaidio vision model in Azure ML. Build drift injection scenario: label print quality degrades, accuracy falls, retraining recommendation appears, supervisor approves new model. Five-act demo run-through with full stack. Identify failure modes and build recovery scripts for live-demo risks. Demo ready for mid-July client session.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh">Level 3: Production-grade Fleet, Weeks 15 to 24</div>
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 15-17: K8s, GitOps, and IaC</div>
+      <div class="tl-block ok">
+        <div class="tl-title">Kubernetes cluster on XR 8000s with ArgoCD</div>
+        <div class="tl-body">Deploy K8s cluster across 3x XR 8000. Containerize all L3.5 services: Anylog, Aible agents, OPA, provenance store, vector store. Set up ArgoCD GitOps pipeline. All services deployed via Git commit, no manual SSH installs.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 18-20: identity, cybersecurity, and IEC 62443 full</div>
+      <div class="tl-block ok">
+        <div class="tl-title">Entra/AD to OT RBAC and Cisco Cyber Vision</div>
+        <div class="tl-body">Bridge Entra identity to OT roles. Apply RBAC to every agent action and MES write. Activate Cisco Cyber Vision. Configure PKI for OPC UA. Define all write paths as named IEC 62443 conduits with integrity checking and machine-readable audit log.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-week">Weeks 21-24: site-in-a-box, golden image, fleet demo</div>
+      <div class="tl-block ok">
+        <div class="tl-title">Golden image and site-2 onboarding demo</div>
+        <div class="tl-body">Package all services as golden image. Document site-specific config layer: UNS namespace, PLC tags, SOP corpus. Demo: clone golden image, apply site config, all 4 use cases live in under 10 minutes. Fleet view shows 12 simulated sites. Wave rollout plan for 250 sites documented.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fn">Accenture Industry X &nbsp; Houston &nbsp; May 2026</div>
+</div>
+
+<!-- ============================================================ RESOURCING -->
+<div class="page" id="page-resourcing">
+  <div class="overline">Resourcing plan</div>
+  <div class="page-title">Illustrative team and allocation by phase</div>
+  <div class="page-sub">Assumes Accenture Industry X team with partner support from Anylog, Aible, and Siemens. FTE estimates are for planning.</div>
+
+  <div class="sh">Core team: full engagement</div>
+  <table class="res">
+    <thead><tr><th style="width:210px">Role</th><th>Wk 1-4 · L1</th><th>Wk 5-14 · L2</th><th>Wk 15-24 · L3</th><th>Key responsibilities</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--t1)">OT / IIoT engineer</strong><br><span style="font-size:11px;color:var(--t4)">hardware and connectivity</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill lo" style="width:50%"></div></div><span style="font-size:11px;color:var(--t3)">0.5 FTE</span></td>
+        <td style="color:var(--t2);font-size:12px">PLC connectivity, Anylog config, sensor mounting, I/O module wiring, TSN network config, OT cabinet integration</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--t1)">Edge AI / MLOps engineer</strong><br><span style="font-size:11px;color:var(--t4)">Aible, Vaidio, MLOps</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:80%"></div></div><span style="font-size:11px;color:var(--t3)">0.8 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td style="color:var(--t2);font-size:12px">Aible agent chains, Vaidio model training and deployment, Azure ML model registry, drift detection, retraining pipeline</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--t1)">Full-stack engineer</strong><br><span style="font-size:11px;color:var(--t4)">UNS, API, UI</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:80%"></div></div><span style="font-size:11px;color:var(--t3)">0.8 FTE</span></td>
+        <td style="color:var(--t2);font-size:12px">Operator console UI, UNS API integration, RAG pipeline, MCP server, voice query layer, provenance store APIs</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--t1)">Platform / DevOps engineer</strong><br><span style="font-size:11px;color:var(--t4)">K8s, GitOps, security</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill lo" style="width:30%"></div></div><span style="font-size:11px;color:var(--t3)">0.3 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:50%"></div></div><span style="font-size:11px;color:var(--t3)">0.5 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:var(--t3)">1.0 FTE</span></td>
+        <td style="color:var(--t2);font-size:12px">Docker to K8s migration, ArgoCD GitOps, IaC golden images, Entra/OT RBAC, IEC 62443 conduit config, Cisco Cyber Vision</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--t1)">Solution architect / lead</strong><br><span style="font-size:11px;color:var(--t4)">demo and client</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:50%"></div></div><span style="font-size:11px;color:var(--t3)">0.5 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:50%"></div></div><span style="font-size:11px;color:var(--t3)">0.5 FTE</span></td>
+        <td><div class="bar-wrap"><div class="bar-fill lo" style="width:30%"></div></div><span style="font-size:11px;color:var(--t3)">0.3 FTE</span></td>
+        <td style="color:var(--t2);font-size:12px">Demo narrative, client story arc, integration checkpoints, partner liaison with Aible, Anylog, Siemens, Vaidio</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sh">Partner support: as needed</div>
+  <table class="res">
+    <thead><tr><th style="width:180px">Partner</th><th>When engaged</th><th>Mode</th><th>Contribution</th></tr></thead>
+    <tbody>
+      <tr><td><strong style="color:var(--t1)">Anylog</strong></td><td style="color:var(--t2);font-size:12px">Week 1-2 (setup), Weeks 5-6 (OPC-UA)</td><td style="color:var(--t2);font-size:12px">Remote support</td><td style="color:var(--t2);font-size:12px">UNS namespace design, Sparkplug-B configuration, OPC-UA driver setup, real-time data ingestion validation</td></tr>
+      <tr><td><strong style="color:var(--t1)">Aible</strong></td><td style="color:var(--t2);font-size:12px">Weeks 2-3 (L1 agent), Weeks 7-12 (L2 all agents)</td><td style="color:var(--t2);font-size:12px">Embedded 1-2 days/wk</td><td style="color:var(--t2);font-size:12px">RCA chain configuration, SLM edge deployment, failure mode taxonomy, agent tuning per use case</td></tr>
+      <tr><td><strong style="color:var(--t1)">Siemens</strong></td><td style="color:var(--t2);font-size:12px">Weeks 9-10 (MES and PdM), Week 13 (EAM work orders)</td><td style="color:var(--t2);font-size:12px">Lab license and remote</td><td style="color:var(--t2);font-size:12px">Opcenter MES/EAM lab instance, Insights Hub asset connectivity, S88 batch context, PdM baselining</td></tr>
+      <tr><td><strong style="color:var(--t1)">Vaidio</strong></td><td style="color:var(--t2);font-size:12px">Week 3 (stub), Weeks 9-10 (full deployment)</td><td style="color:var(--t2);font-size:12px">Remote support</td><td style="color:var(--t2);font-size:12px">Camera calibration, defect model training on label samples, inference pipeline optimization for XR 8000 L4 GPU</td></tr>
+      <tr><td><strong style="color:var(--t1)">Cisco (local)</strong></td><td style="color:var(--t2);font-size:12px">Week 1 (network), Weeks 19-20 (Cyber Vision)</td><td style="color:var(--t2);font-size:12px">On-site 1-2 days</td><td style="color:var(--t2);font-size:12px">IE3500 TSN configuration, Cisco Unified Edge setup, Cyber Vision activation, OT-IT DMZ firewall rules</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sh">Total illustrative FTE loading</div>
+  <div class="g3">
+    <div class="card va"><div class="cl a">Level 1 · Weeks 1-4</div><div class="ct">~3.6 FTE · 4 weeks</div><div class="cb">~14 person-weeks. Core: OT engineer, edge AI engineer, full-stack engineer, 0.5 architect. Anylog partner support in days 1-3.</div></div>
+    <div class="card vl"><div class="cl">Level 2 · Weeks 5-14</div><div class="ct">~4.3 FTE · 10 weeks</div><div class="cb">~43 person-weeks. Full core team plus 0.5 DevOps. Aible and Siemens embedded support across this phase.</div></div>
+    <div class="card vg"><div class="cl g">Level 3 · Weeks 15-24</div><div class="ct">~3.6 FTE · 10 weeks</div><div class="cb">~36 person-weeks. Platform and DevOps become primary. OT engineer reduces to 0.5 FTE. Security focus.</div></div>
+  </div>
+
+  <div class="fn">Accenture Industry X &nbsp; Houston &nbsp; May 2026 &nbsp; FTE estimates are illustrative.</div>
+</div>
+
+<!-- ============================================================ DEMO -->
+<div class="page" id="page-demo">
+  <div class="overline">Demo script · Mid-July 2026</div>
+  <div class="page-title">20-minute live walkthrough: Houston lab, PepsiCo floor story</div>
+  <div class="page-sub">Physical: OT cabinet pump/valve/actuator running, Basler camera above conveyor, Dell Pro 14 in hand, XR 8000s visible in rack. Software: Anylog console on screen, Vaidio feed visible, Aible agent log live.</div>
+
+  <div class="callout" style="font-size:13px;color:var(--t2);margin-bottom:24px">
+    "The data was always there. The decisions were always available. We just made them visible, attributable, and eventually automatic, with a human always able to step back in."
+  </div>
+
+  <div class="g4" style="margin-bottom:24px">
+    <div class="card"><div class="cl w">Act 1</div><div class="ct">2 min · Baseline</div></div>
+    <div class="card vl"><div class="cl">Act 2</div><div class="ct">6 min · Micro-stop RCA</div></div>
+    <div class="card vl"><div class="cl">Act 3</div><div class="ct">4 min · Vision defect</div></div>
+    <div class="card vl"><div class="cl">Act 4</div><div class="ct">5 min · Copilot</div></div>
+  </div>
+
+  <div class="sh">Act 1: the baseline (2 min)</div>
+  <div class="card va" style="margin-bottom:14px">
+    <div class="cb">Screen shows Anylog operator console. Line 2 running at 87% OEE. OT cabinet pump live: sound and motion visible. Historian shows 4 hours of capper torque, fill weight, and reject rate. No AI active. Supervisor reads numbers manually.<br><br><strong style="color:var(--t1)">Client hook:</strong> "This is a typical L2 plant today. Data exists, but no one is watching it fast enough to act."</div>
+  </div>
+
+  <div class="sh">Act 2: micro-stoppage root cause attribution (6 min)</div>
+  <div class="card vl" style="margin-bottom:14px">
+    <div class="cb">Seed a micro-stop via PLC simulator or OT cabinet valve closure. OEE drops on screen. Supervisor asks aloud: "What happened on line 2?" Voice query captures; Aible RCA chain runs over live UNS data cross-referenced with the ISA-95 semantic graph. Console displays: <em style="color:var(--ac2)">"Capper torque drift, stage 3 bearing wear pattern, 87% confidence. 3 similar events in past 30 days."</em><br><br>Recommended corrective action surfaces (State A advisory). Supervisor accepts. Decision logged with model version, data timestamp, and policy version. Outcome telemetry begins.<br><br><strong style="color:var(--t1)">Proof point:</strong> The stop reason was attributed by the agent, not typed in by the operator. OEE delta is visible before and after.</div>
+  </div>
+
+  <div class="sh">Act 3: vision quality inspection and MLOps lifecycle (4 min)</div>
+  <div class="card vl" style="margin-bottom:14px">
+    <div class="cb">Seeded defect batch introduced onto conveyor (misaligned labels). Basler camera feeds Vaidio. Defects flagged in real time: 3 units in 8 seconds. OPA triggers governed reject path. Diverter actuator in OT cabinet activates, visible physical movement.<br><br>Label print quality is then degraded (drift injection). Vaidio accuracy drops from 96% to 82%, visible on dashboard. MLOps tier detects the accuracy fall. Retraining recommendation appears. Supervisor approves on Dell Pro 14. New model version deployed. Accuracy recovers.<br><br><strong style="color:var(--t1)">Proof point:</strong> The full lifecycle, from inference to drift to human approval to redeployment, is live in this room.</div>
+  </div>
+
+  <div class="sh">Act 4: operator copilot, three simultaneous events (5 min)</div>
+  <div class="card vl" style="margin-bottom:14px">
+    <div class="cb">Pick up Dell Pro 14. Three events happen simultaneously: quality drift on line 2, energy spike on line 4 (simulated), delayed changeover on line 1 (simulated). One question into the copilot: "What should I prioritize right now?"<br><br>Copilot returns three ranked actions. Each cites a specific tag history (visible on console), a specific SOP page (from the vector store), and a matching prior incident from the last 90 days. Supervisor approves one action, modifies one, escalates one. Every decision logged with data version, model version, and policy that allowed it.<br><br><strong style="color:var(--t1)">Proof point:</strong> This is not general AI. Every answer is cited. Every citation is from this plant. Every decision is on the record.</div>
+  </div>
+
+  <div class="sh">Close: fleet framing (1 min, no screen needed)</div>
+  <div class="card vg" style="margin-bottom:24px">
+    <div class="cb">"Everything you just saw runs on three servers in this rack. The same configuration deploys to a new site in under 10 minutes: same UNS, same agents, same governance, new tag namespace. That is the 250-site story. The platform you build for one PepsiCo line is the platform for the fleet."</div>
+  </div>
+
+  <div class="g2">
+    <div class="card"><div class="cl w">Physical props needed</div><div class="cb" style="margin-top:4px">OT cabinet live (pump running), conveyor with label samples, Basler camera overhead, 3x XR 8000 in rack (visible behind presenter), Dell Pro 14 in hand, large screen showing Anylog console and Vaidio feed split view</div></div>
+    <div class="card"><div class="cl w">Failure-mode recovery plans</div><div class="cb" style="margin-top:4px">Voice query fails: typed query works identically. OT cabinet unreachable: Python sim running in parallel. Basler camera drops: USB camera fallback already configured. MLOps approval step can be skipped if demo runs short.</div></div>
+  </div>
+
+  <div class="fn">Accenture Industry X &nbsp; Houston &nbsp; Client demo target: mid-July 2026</div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const m={vision:0,inventory:1,arch:2,timeline:3,resourcing:4,demo:5};
+  document.querySelectorAll('.tab')[m[id]].classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
